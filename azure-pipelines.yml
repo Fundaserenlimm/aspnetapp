@@ -1,8 +1,4 @@
 trigger:
-- task: Docker@2
-  inputs:
-    command: 'buildAndPush'
-    Dockerfile: '**/Dockerfile'
 - master
 
 pool:
@@ -16,7 +12,7 @@ steps:
 
 # 2. Docker image build et
 - script: |
-    docker build -t aspnetapp:latest -f Dockerfile .
+    docker build -t aspnetapp:latest -f aspnet/Dockerfile aspnet
   displayName: "Build Docker Image"
 
 # 3. Önce eski container varsa temizle (opsiyonel)
@@ -38,3 +34,4 @@ steps:
     echo "Containers:"
     docker ps -a
   displayName: "List Docker Results"
+
