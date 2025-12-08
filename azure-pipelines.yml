@@ -4,22 +4,33 @@ trigger:
 pool:
   name: Default
 
-variables:
-  imageName: 'aspnetapp'
-  dockerFile: 'Dockerfile'
-  buildContext: '.'
-
 steps:
-- task: Docker@2
-  displayName: Build Docker Image
-  inputs:
-    command: build
-    repository: $(imageName)
-    Dockerfile: $(dockerFile)
-    buildContext: $(buildContext)
-    tags: |
-      latest
 
+# 1. Basit test: agent çalışıyor mu?
+- script: echo "Pipeline started on $(Agent.Name)"
+  displayName: "Test Agent"
+
+# 2. Docker image build et
 - script: |
-    docker run -d -p 8080:80 --name aspnetcontainer $(imageName):latest
-  displayName: Run Container
+    docker build -t aspnetapp:latest -f Dockerfile .
+  displayName: "Build Docker Image"
+
+# 3. Önce eski container varsa temizle (opsiyonel)
+- script: |
+    if [ "$(docker ps -aq -f name=aspnetcontainer)" ]; then
+      docker rm -f aspnetcontainer
+    fi
+  displayName: "Clean Existing Container"
+
+# 4. Container run et
+- script: |
+    docker run -d -p 8080:80 --name aspnetcontainer aspnetapp:latest
+  displayName: "Run Container"
+
+# 5. Sonuçları listele
+- script: |
+    echo "Images:"
+    docker images
+    echo "Containers:"
+    docker ps -a
+  displayName: "List Docker Results"
