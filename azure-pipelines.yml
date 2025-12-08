@@ -1,5 +1,5 @@
 trigger:
-  - master
+- master
 
 pool:
   name: Default
@@ -10,15 +10,6 @@ variables:
   buildContext: '.'
 
 steps:
-
-# (Opsiyonel) registry login
-- task: Docker@2
-  displayName: Docker Login
-  inputs:
-    command: login
-    containerRegistry: '<dockerServiceConnectionName>' # registry yoksa sil
-
-# 1. Build image (Dockerfile içindeki build/publish çalışacak)
 - task: Docker@2
   displayName: Build Docker Image
   inputs:
@@ -29,17 +20,6 @@ steps:
     tags: |
       latest
 
-# 2. (Opsiyonel) Push image
-# Registry yoksa bu task'ı kaldır
-- task: Docker@2
-  displayName: Push Docker Image
-  inputs:
-    command: push
-    repository: $(imageName)
-    tags: |
-      latest
-
-# 3. Run container
 - script: |
     docker run -d -p 8080:80 --name aspnetcontainer $(imageName):latest
   displayName: Run Container
