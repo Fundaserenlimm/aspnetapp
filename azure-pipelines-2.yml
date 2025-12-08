@@ -1,0 +1,23 @@
+trigger:
+- master
+
+pool:
+  name: Default   # self-hosted agent
+
+steps:
+- script: docker version
+  displayName: Check docker
+
+- script: |
+    docker build -t myapp:latest .
+  displayName: Build image
+
+- script: |
+    docker run -d -p 8080:80 --name myapp myapp:latest
+  displayName: Run container
+
+- script: docker ps -a
+  displayName: List containers
+
+- script: docker images
+  displayName: List images
