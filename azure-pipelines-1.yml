@@ -1,0 +1,38 @@
+trigger:
+- master
+
+pool:
+  name: Default
+
+steps:
+# 1. Repo root’a git (genelde otomatik olur)
+- script: |
+    cd $(Build.SourcesDirectory)
+    echo "Current Dir: $(pwd)"
+  displayName: "Set working directory"
+
+# 2. Docker build
+- script: |
+    cd $(Build.SourcesDirectory)
+    docker build -t aspnetapp:latest -f ./Dockerfile .
+  displayName: "Build Docker Image"
+
+# 3. Eski container varsa sil
+- script: |
+    if [ "$(docker ps -aq -f name=aspnetcontainer)" ]; then
+      docker rm -f aspnetcontainer
+    fi
+  displayName: "Remove old container"
+
+# 4. Yeni container çalıştır
+- script: |
+    docker run -d -p 8080:80 --name aspnetcontainer aspnetapp:latest
+  displayName: "Run Container"
+
+# 5. Sonuçları listele
+- script: |
+    echo "Images:"
+    docker images
+    echo "Containers:"
+    docker ps -a
+  displayName: "List Docker artifacts"
