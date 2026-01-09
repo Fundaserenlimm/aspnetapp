@@ -2,45 +2,63 @@ trigger:
 - master
 
 pool:
-  name: Default   # self-hosted agent pool adın
+  name: Default   # self-hosted agent pool
+
+variables:
+  runK8s: 'false'   # varsayılan: push ile K8s çalışmaz
 
 steps:
 - script: echo "Pipeline started on $(Agent.Name)"
   displayName: "Test Agent"
 
+# CI kısmı her zaman çalışsın
 - script: |
     docker version
-    kubectl version --client
-    kubectl config current-context
-    kubectl get nodes
-  displayName: "Check Docker & Kubernetes"
+    echo "Build.Reason=$(Build.Reason)"
+    echo "runK8s=$(runK8s)"
+  displayName: "Check Docker + Reason"
 
 - script: |
     docker build -t aspnetapp:latest .
   displayName: "Build Docker Image"
 
-# (İsteğe bağlı) aynı isimde eski deployment varsa temizler
+- script: |
+    echo "Images:"
+    docker images
+    echo "Containers:"
+    docker ps -a
+  displayName: "List Docker Results"
+
+# -------- Kubernetes (CD) kısmı: SADECE manuel + runK8s=true ise --------
+
+- script: |
+    kubectl version --client
+    kubectl config current-context
+    kubectl get nodes
+  displayName: "K8s: Check cluster access"
+  condition: and(succeeded(), eq(variables['Build.Reason'], 'Manual'), eq(variables['runK8s'], 'true'))
+
 - script: |
     kubectl delete deployment aspnetapp --ignore-not-found=true
     kubectl delete service aspnetapp-svc --ignore-not-found=true
-  displayName: "Clean Existing K8s Resources"
+  displayName: "K8s: Clean existing resources"
+  condition: and(succeeded(), eq(variables['Build.Reason'], 'Manual'), eq(variables['runK8s'], 'true'))
 
 - script: |
     kubectl apply -f deployment.yaml
-  displayName: "Apply Deployment"
-
-# service.yaml varsa aç
-- script: |
-    if [ -f service.yaml ]; then
-      kubectl apply -f service.yaml
-    else
-      echo "service.yaml not found, skipping."
-    fi
-  displayName: "Apply Service (Optional)"
+    kubectl apply -f service.yaml
+  displayName: "K8s: Apply manifests"
+  condition: and(succeeded(), eq(variables['Build.Reason'], 'Manual'), eq(variables['runK8s'], 'true'))
 
 - script: |
     kubectl get pods -o wide
     kubectl get svc -o wide
-  displayName: "Verify Kubernetes"
+  displayName: "K8s: Verify"
+  condition: and(succeeded(), eq(variables['Build.Reason'], 'Manual'), eq(variables['runK8s'], 'true'))
 
-# trigger test
+# Push ile koştuğunda K8s'nin bilinçli olarak atlandığını loga yazdır (kanıt)
+- script: |
+    echo "Kubernetes steps are skipped on Individual CI (git push)."
+    echo "To deploy to Kubernetes: Run pipeline manually with runK8s=true."
+  displayName: "Info: K8s skipped on CI"
+  condition: and(succeeded(), ne(variables['Build.Reason'], 'Manual'))
