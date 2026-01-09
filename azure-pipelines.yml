@@ -2,63 +2,22 @@ trigger:
 - master
 
 pool:
-  name: Default   # self-hosted agent pool
-
-variables:
-  runK8s: 'false'   # varsayılan: push ile K8s çalışmaz
+  name: Default   # self-hosted agent
 
 steps:
 - script: echo "Pipeline started on $(Agent.Name)"
   displayName: "Test Agent"
-
-# CI kısmı her zaman çalışsın
-- script: |
-    docker version
-    echo "Build.Reason=$(Build.Reason)"
-    echo "runK8s=$(runK8s)"
-  displayName: "Check Docker + Reason"
 
 - script: |
     docker build -t aspnetapp:latest .
   displayName: "Build Docker Image"
 
 - script: |
-    echo "Images:"
-    docker images
-    echo "Containers:"
-    docker ps -a
-  displayName: "List Docker Results"
-
-# -------- Kubernetes (CD) kısmı: SADECE manuel + runK8s=true ise --------
-
-- script: |
-    kubectl version --client
-    kubectl config current-context
-    kubectl get nodes
-  displayName: "K8s: Check cluster access"
-  condition: and(succeeded(), eq(variables['Build.Reason'], 'Manual'), eq(variables['runK8s'], 'true'))
-
-- script: |
-    kubectl delete deployment aspnetapp --ignore-not-found=true
-    kubectl delete service aspnetapp-svc --ignore-not-found=true
-  displayName: "K8s: Clean existing resources"
-  condition: and(succeeded(), eq(variables['Build.Reason'], 'Manual'), eq(variables['runK8s'], 'true'))
-
-- script: |
     kubectl apply -f deployment.yaml
     kubectl apply -f service.yaml
-  displayName: "K8s: Apply manifests"
-  condition: and(succeeded(), eq(variables['Build.Reason'], 'Manual'), eq(variables['runK8s'], 'true'))
+  displayName: "Deploy to Kubernetes"
 
 - script: |
-    kubectl get pods -o wide
-    kubectl get svc -o wide
-  displayName: "K8s: Verify"
-  condition: and(succeeded(), eq(variables['Build.Reason'], 'Manual'), eq(variables['runK8s'], 'true'))
-
-# Push ile koştuğunda K8s'nin bilinçli olarak atlandığını loga yazdır (kanıt)
-- script: |
-    echo "Kubernetes steps are skipped on Individual CI (git push)."
-    echo "To deploy to Kubernetes: Run pipeline manually with runK8s=true."
-  displayName: "Info: K8s skipped on CI"
-  condition: and(succeeded(), ne(variables['Build.Reason'], 'Manual'))
+    kubectl get pods
+    kubectl get svc
+  displayName: "Verify Kubernetes"
