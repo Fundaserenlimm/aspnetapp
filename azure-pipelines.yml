@@ -2,43 +2,14 @@ trigger:
 - master
 
 pool:
-  name: Default   # self-hosted agent pool adı (VM agent burada)
-
-variables:
-  IMAGE_NAME: "fundaserenlim/aspnetapp"
-  IMAGE_TAG: "latest"
+  name: Default
 
 steps:
-- script: |
-    echo "Pipeline started on $(Agent.Name)"
-    uname -a
-  displayName: "Test Agent"
+- checkout: self
 
 - script: |
+    echo "Agent: $(Agent.Name)"
+    uname -a
     docker version
     kubectl version --client
-    kubectl config current-context || true
-    kubectl get nodes
-  displayName: "Check Docker & Kubernetes"
-
-- script: |
-    echo "$(DOCKERHUB_TOKEN)" | docker login -u "$(DOCKERHUB_USERNAME)" --password-stdin
-  displayName: "DockerHub Login"
-
-- script: |
-    docker build -t $(IMAGE_NAME):$(IMAGE_TAG) .
-  displayName: "Build Docker Image"
-
-- script: |
-    docker push $(IMAGE_NAME):$(IMAGE_TAG)
-  displayName: "Push Image to DockerHub"
-
-- script: |
-    kubectl apply -f deployment.yaml
-    kubectl apply -f service.yaml
-  displayName: "Deploy to Kubernetes"
-
-- script: |
-    kubectl get pods -o wide
-    kubectl get svc -o wide
-  displayName: "Verify Kubernetes"
+  displayName: "Smoke test"
