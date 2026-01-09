@@ -43,3 +43,4 @@ steps:
     kubectl get svc -o wide
   displayName: "Verify Kubernetes"
 
+# trigger test
