@@ -2,22 +2,45 @@ trigger:
 - master
 
 pool:
-  name: Default   # self-hosted agent
+  name: Default
+
+variables:
+  IMAGE_NAME: "docker.io/$(DOCKERHUB_USERNAME)/aspnetapp"
+  IMAGE_TAG: "$(Build.BuildId)"
 
 steps:
-- script: echo "Pipeline started on $(Agent.Name)"
-  displayName: "Test Agent"
+- script: |
+    echo "Agent: $(Agent.Name)"
+    docker version
+    kubectl version --client
+    kubectl get nodes
+  displayName: "Check agent + k3s"
 
 - script: |
-    docker build -t aspnetapp:latest .
+    echo "$(DOCKERHUB_TOKEN)" | docker login -u "$(DOCKERHUB_USERNAME)" --password-stdin
+  displayName: "DockerHub Login"
+
+- script: |
+    docker build -t $(IMAGE_NAME):$(IMAGE_TAG) .
+    docker tag $(IMAGE_NAME):$(IMAGE_TAG) $(IMAGE_NAME):latest
   displayName: "Build Docker Image"
+
+- script: |
+    docker push $(IMAGE_NAME):$(IMAGE_TAG)
+    docker push $(IMAGE_NAME):latest
+  displayName: "Push Image to DockerHub"
 
 - script: |
     kubectl apply -f deployment.yaml
     kubectl apply -f service.yaml
-  displayName: "Deploy to Kubernetes"
+  displayName: "Deploy to k3s"
 
 - script: |
-    kubectl get pods
-    kubectl get svc
+    kubectl set image deployment/aspnetapp aspnetapp=$(IMAGE_NAME):$(IMAGE_TAG) --record
+    kubectl rollout status deployment/aspnetapp --timeout=180s
+  displayName: "Update image + wait rollout"
+
+- script: |
+    kubectl get pods -o wide
+    kubectl get svc -o wide
   displayName: "Verify Kubernetes"
