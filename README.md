@@ -176,3 +176,4 @@ Samples are provided for
 You can pull a pre-built Windows sample image using the following tag:
 
 - `mcr.microsoft.com/dotnet/samples:aspnetapp-nanoserver-ltsc2022`
+UI update trigger
