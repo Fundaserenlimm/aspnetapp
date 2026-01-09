@@ -1,98 +1,60 @@
 ﻿@page
 @model IndexModel
-@using System.Runtime.InteropServices
-@using System.IO
-@using System.Diagnostics
 @{
-    ViewData["Title"] = "Welcome to .NET";
-    string hostName = System.Net.Dns.GetHostName();
-    var ipList = await System.Net.Dns.GetHostAddressesAsync(hostName);
-    EnvironmentInfo env = new();
-    const double Mebi = 1024 * 1024;
-    const double Gibi = Mebi * 1024;
+    ViewData["Title"] = "DevOps CI/CD + Kubernetes";
 }
 
-<div class="text-center">
-    <h1>Welcome to .NET</h1>
-</div>
+<section class="hero">
+  <div class="container">
+    <div class="hero-card">
+      <div class="badge">RUNNING ✅</div>
+      <h1>Azure DevOps CI/CD → Kubernetes Deployment</h1>
+      <p>
+        Bu uygulama Azure DevOps Pipeline ile otomatik build edilen Docker image’ın
+        Docker Desktop Kubernetes cluster’ına otomatik deploy edilmesiyle çalışıyor.
+      </p>
 
-<div align="center">
-    <table class="table table-striped table-hover">
-        <tr>
-            <td>.NET version</td>
-            <td>@RuntimeInformation.FrameworkDescription</td>
-        </tr>
-        <tr>
-            <td>Operating system</td>
-            <td>@RuntimeInformation.OSDescription</td>
-        </tr>
-        <tr>
-            <td>Processor architecture</td>
-            <td>@RuntimeInformation.OSArchitecture</td>
-        </tr>
-        <tr>
-            <td>CPU cores</td>
-            <td>@Environment.ProcessorCount</td>
-        </tr>
-        <tr>
-            <td>Containerized</td>
-            <td>@(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER") is null ? "false" : "true")</td>
-        </tr>
-        <tr>
-            <td>User</td>
-            <td>@(Environment.UserName)</td>
-        </tr>
-        @if (env.MemoryLimit > 0)
-        {
-            <tr>
-                <td>cgroup memory limit</td>
-                <td>@env.MemoryLimit (@GetInBestUnit(env.MemoryLimit))</td>
-            </tr>
-            <tr>
-                <td>cgroup memory usage</td>
-                <td>@env.MemoryUsage (@GetInBestUnit(env.MemoryUsage))</td>
-            </tr>
-        }
-        <tr>
-            <td>Memory, total available GC memory</td>
-            <td>@env.TotalAvailableMemoryBytes (@GetInBestUnit(env.TotalAvailableMemoryBytes))</td>
-        </tr>
-        <tr>
-            <td>Host name</td>
-            <td>@hostName</td>
-        </tr>
-        <tr>
-            <td style="vertical-align: top">Server IP address</td>
-            <td>
-                @{
-                    foreach (var ip in ipList)
-                    {
-                        @ip
-                        <br />
-                    }
-                }
+      <div class="chips">
+        <span>Azure DevOps</span>
+        <span>Self-hosted Agent</span>
+        <span>Docker</span>
+        <span>Kubernetes</span>
+        <span>ASP.NET</span>
+      </div>
 
-            </td>
-        </tr>
-    </table>
-</div>
+      <div class="actions">
+        <a class="btn-primary" href="/Privacy">Proje Notları</a>
+        <button class="btn-ghost" onclick="navigator.clipboard.writeText(window.location.href)">Linki Kopyala</button>
+      </div>
 
-@{
-    string GetInBestUnit(long size)
-    {
-        if (size < Mebi)
-        {
-            return $"{size} bytes";
-        }
-        else if (size < Gibi)
-        {
-            double mebibytes = size / Mebi;
-            return $"{mebibytes:N2} MiB";
-        }
-        else
-        {
-            double gibibytes = size / Gibi;
-            return $"{gibibytes:N2} GiB";
-        }
-    }
-}
+      <div class="mono">
+        <div><strong>Namespace:</strong> default</div>
+        <div><strong>Service:</strong> aspnetapp-svc</div>
+        <div><strong>Port:</strong> 8080 → 80</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="kpi">
+        <div class="k">Pipeline</div>
+        <div class="v">Individual CI</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Deploy</div>
+        <div class="v">kubectl apply</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Status</div>
+        <div class="v">Pod Running</div>
+      </div>
+      <div class="kpi">
+        <div class="k">Updated</div>
+        <div class="v" id="t"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.getElementById('t').textContent = new Date().toLocaleString('tr-TR');
+</script>
