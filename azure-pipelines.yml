@@ -2,12 +2,7 @@ trigger:
 - master
 
 pool:
-  name: Default   # self-hosted agent pool
-
-variables:
-  IMAGE_NAME: aspnetapp
-  IMAGE_TAG: latest
-  DOCKERHUB_REPO: fundaserenlim/aspnetapp
+  name: Default
 
 steps:
 - checkout: self
@@ -17,7 +12,7 @@ steps:
     docker version
     kubectl version --client
     kubectl get nodes
-  displayName: "Check Docker & Kubernetes"
+  displayName: "Smoke check"
 
 - script: |
     echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
@@ -27,21 +22,14 @@ steps:
     DOCKERHUB_TOKEN: $(DOCKERHUB_TOKEN)
 
 - script: |
-    docker build -t $(DOCKERHUB_REPO):$(IMAGE_TAG) .
-    docker push $(DOCKERHUB_REPO):$(IMAGE_TAG)
-  displayName: "Build & Push Image to DockerHub"
-
-- script: |
-    kubectl delete deployment aspnetapp --ignore-not-found=true
-    kubectl delete service aspnetapp-svc --ignore-not-found=true
-  displayName: "Clean Existing K8s Resources"
+    docker build -t fundaserenlim/aspnetapp:latest .
+    docker push fundaserenlim/aspnetapp:latest
+  displayName: "Build & Push Image"
 
 - script: |
     kubectl apply -f deployment.yaml
     kubectl apply -f service.yaml
-  displayName: "Apply K8s Manifests"
-
-- script: |
+    kubectl rollout status deployment/aspnetapp --timeout=180s
     kubectl get pods -o wide
     kubectl get svc -o wide
-  displayName: "Verify Deploy"
+  displayName: "Deploy to k3s"
