@@ -3,11 +3,11 @@ kind: Service
 metadata:
   name: aspnetapp-svc
 spec:
-  type: ClusterIP
+  type: NodePort
   selector:
     app: aspnetapp
   ports:
   - name: http
     port: 80
     targetPort: 80
-#last
+    nodePort: 30080
