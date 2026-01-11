@@ -3,15 +3,18 @@
 @{
     ViewData["Title"] = "DevOps CI/CD + Kubernetes";
 }
-<!-- FUNDA-K8S-UI-TEStt -->
+
 <section class="hero">
   <div class="container">
     <div class="hero-card">
       <div class="badge">RUNNING ✅</div>
       <h1>DEVOPS</h1>
       <p>
-        Bu uygulama Azure DevOps Pipeline ile otomatik build edilen Docker image’ın
-        Docker Desktop Kubernetes cluster’ına otomatik deploy edilmesiyle çalışıyor.
+        Bu uygulama, Azure DevOps üzerinde yapılandırılan CI/CD Pipeline aracılığıyla
+         git push işlemi sonrasında otomatik olarak Docker image haline getirilmektedir.
+         Oluşturulan Docker image Docker Hub’a gönderilmekte ve aynı pipeline kapsamında, 
+         Ubuntu sanal makine üzerinde çalışan Kubernetes (k3s) cluster’ına herhangi bir manuel 
+         işlem gerektirmeden otomatik olarak deploy edilmektedir.
       </p>
 
       <div class="chips">
