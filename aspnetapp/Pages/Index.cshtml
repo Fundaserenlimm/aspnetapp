@@ -7,51 +7,58 @@
 <section class="hero">
   <div class="container">
     <div class="hero-card">
-      <div class="badge">RUNNING ✅</div>
-      <h1>DEVOPS</h1>
+      <div class="badge">RUNNING ON KUBERNETES ✅</div>
+
+      <h1>DEVOPS CI/CD</h1>
+
       <p>
-        Bu uygulama, Azure DevOps üzerinde yapılandırılan CI/CD Pipeline aracılığıyla
-         git push işlemi sonrasında otomatik olarak Docker image haline getirilmektedir.
-         Oluşturulan Docker image Docker Hub’a gönderilmekte ve aynı pipeline kapsamında, 
-         Ubuntu sanal makine üzerinde çalışan Kubernetes (k3s) cluster’ına herhangi bir manuel 
-         işlem gerektirmeden otomatik olarak deploy edilmektedir.
+        Bu uygulama, Git repository’ye yapılan <strong>git push</strong> işlemi sonrasında
+        <strong>Azure DevOps CI/CD Pipeline</strong> tarafından otomatik olarak build edilmektedir.
+        Oluşturulan Docker image, <strong>Docker Hub</strong> repository’sine gönderilmekte ve
+        aynı pipeline kapsamında, <strong>Ubuntu sanal makine üzerinde çalışan Kubernetes (k3s)
+        cluster’ına</strong> herhangi bir manuel işlem gerektirmeden otomatik olarak deploy edilmektedir.
       </p>
 
       <div class="chips">
         <span>Azure DevOps</span>
+        <span>CI/CD Pipeline</span>
         <span>Self-hosted Agent</span>
-        <span>Docker</span>
-        <span>Kubernetes</span>
-        <span>ASP.NET</span>
+        <span>Docker Hub</span>
+        <span>Kubernetes (k3s)</span>
+        <span>ASP.NET Core</span>
       </div>
 
       <div class="actions">
         <a class="btn-primary" href="/Privacy">Proje Notları</a>
-        <button class="btn-ghost" onclick="navigator.clipboard.writeText(window.location.href)">Linki Kopyala</button>
+        <button class="btn-ghost"
+                onclick="navigator.clipboard.writeText(window.location.href)">
+          Linki Kopyala
+        </button>
       </div>
 
       <div class="mono">
+        <div><strong>Cluster:</strong> k3s (Ubuntu VM)</div>
         <div><strong>Namespace:</strong> default</div>
-        <div><strong>Service:</strong> aspnetapp-svc</div>
-        <div><strong>Port:</strong> 8080 → 80</div>
+        <div><strong>Service:</strong> aspnetapp-svc (NodePort)</div>
+        <div><strong>Port:</strong> 30080 → 80</div>
       </div>
     </div>
 
     <div class="grid">
       <div class="kpi">
-        <div class="k">Pipeline</div>
-        <div class="v">Individual CI</div>
+        <div class="k">Pipeline Trigger</div>
+        <div class="v">Individual CI (git push)</div>
       </div>
       <div class="kpi">
-        <div class="k">Deploy</div>
-        <div class="v">kubectl apply</div>
+        <div class="k">Container Registry</div>
+        <div class="v">Docker Hub</div>
       </div>
       <div class="kpi">
-        <div class="k">Status</div>
-        <div class="v">Pod Running</div>
+        <div class="k">Deployment</div>
+        <div class="v">Automatic Rollout</div>
       </div>
       <div class="kpi">
-        <div class="k">Updated</div>
+        <div class="k">Last Update</div>
         <div class="v" id="t"></div>
       </div>
     </div>
@@ -59,5 +66,6 @@
 </section>
 
 <script>
-  document.getElementById('t').textContent = new Date().toLocaleString('tr-TR');
+  document.getElementById('t').textContent =
+    new Date().toLocaleString('tr-TR');
 </script>
