@@ -2,11 +2,7 @@ trigger:
 - master
 
 pool:
-  name: Default
-
-variables:
-  IMAGE_REPO: fundaserenlim/aspnetapp
-  IMAGE_TAG: $(Build.BuildId)
+  name: Default   # localagent bu pool içinde ONLINE olmalı
 
 steps:
 - checkout: self
@@ -15,39 +11,23 @@ steps:
     echo "Agent: $(Agent.Name)"
     docker version
     kubectl version --client
+    kubectl config current-context
     kubectl get nodes
   displayName: "Check Docker & Kubernetes"
 
 - script: |
-    echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
-  displayName: "DockerHub Login"
-  env:
-    DOCKERHUB_USERNAME: $(DOCKERHUB_USERNAME)
-    DOCKERHUB_TOKEN: $(DOCKERHUB_TOKEN)
-
-- script: |
-    docker build \
-      -t $(IMAGE_REPO):$(IMAGE_TAG) \
-      -t $(IMAGE_REPO):latest \
-      --build-arg BUILD_ID=$(Build.BuildId) \
-      --build-arg BUILD_SOURCEVERSION=$(Build.SourceVersion) \
-      --build-arg BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-      .
-    docker push $(IMAGE_REPO):$(IMAGE_TAG)
-    docker push $(IMAGE_REPO):latest
-  displayName: "Build & Push Image (tagged)"
+    docker build -t aspnetapp:latest .
+    docker images | head -n 20
+  displayName: "Build Docker Image (Local)"
 
 - script: |
     kubectl apply -f deployment.yaml
     kubectl apply -f service.yaml
 
-    # her build’de deployment image'ını yeni tag'e geçirir
-    kubectl set image deployment/aspnetapp aspnetapp=$(IMAGE_REPO):$(IMAGE_TAG) --record
-
-    # rollout tamamlanana kadar bekler
+    # Her push'ta yeni pod açılması için rollout
+    kubectl rollout restart deployment/aspnetapp
     kubectl rollout status deployment/aspnetapp --timeout=180s
 
-    # kanıt çıktısı
     kubectl get pods -o wide
-    kubectl describe pod -l app=aspnetapp | grep -i "Image\|Image ID"
-  displayName: "Deploy to k3s (auto rollout)"
+    kubectl get svc -o wide
+  displayName: "Deploy to Docker Desktop Kubernetes"

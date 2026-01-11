@@ -7,7 +7,6 @@ spec:
   selector:
     app: aspnetapp
   ports:
-  - name: http
-    port: 80
-    targetPort: 80
-    nodePort: 30080
+    - port: 80
+      targetPort: 80
+      nodePort: 30080

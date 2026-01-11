@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: aspnetapp
+  labels:
+    app: aspnetapp
 spec:
   replicas: 1
   selector:
@@ -13,8 +15,8 @@ spec:
         app: aspnetapp
     spec:
       containers:
-      - name: aspnetapp
-        image: fundaserenlim/aspnetapp:latest
-        imagePullPolicy: Always
-        ports:
-        - containerPort: 80
+        - name: aspnetapp
+          image: aspnetapp:latest
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
