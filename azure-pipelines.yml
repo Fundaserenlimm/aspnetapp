@@ -4,6 +4,10 @@ trigger:
 pool:
   name: Default
 
+variables:
+  IMAGE_REPO: fundaserenlim/aspnetapp
+  IMAGE_TAG: $(Build.BuildId)
+
 steps:
 - checkout: self
 
@@ -12,7 +16,7 @@ steps:
     docker version
     kubectl version --client
     kubectl get nodes
-  displayName: "Smoke check"
+  displayName: "Check Docker & Kubernetes"
 
 - script: |
     echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
@@ -22,14 +26,28 @@ steps:
     DOCKERHUB_TOKEN: $(DOCKERHUB_TOKEN)
 
 - script: |
-    docker build -t fundaserenlim/aspnetapp:latest .
-    docker push fundaserenlim/aspnetapp:latest
-  displayName: "Build & Push Image"
+    docker build \
+      -t $(IMAGE_REPO):$(IMAGE_TAG) \
+      -t $(IMAGE_REPO):latest \
+      --build-arg BUILD_ID=$(Build.BuildId) \
+      --build-arg BUILD_SOURCEVERSION=$(Build.SourceVersion) \
+      --build-arg BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+      .
+    docker push $(IMAGE_REPO):$(IMAGE_TAG)
+    docker push $(IMAGE_REPO):latest
+  displayName: "Build & Push Image (tagged)"
 
 - script: |
     kubectl apply -f deployment.yaml
     kubectl apply -f service.yaml
+
+    # her build’de deployment image'ını yeni tag'e geçirir
+    kubectl set image deployment/aspnetapp aspnetapp=$(IMAGE_REPO):$(IMAGE_TAG) --record
+
+    # rollout tamamlanana kadar bekler
     kubectl rollout status deployment/aspnetapp --timeout=180s
+
+    # kanıt çıktısı
     kubectl get pods -o wide
-    kubectl get svc -o wide
-  displayName: "Deploy to k3s"
+    kubectl describe pod -l app=aspnetapp | grep -i "Image\|Image ID"
+  displayName: "Deploy to k3s (auto rollout)"
